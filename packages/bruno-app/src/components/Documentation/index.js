@@ -9,6 +9,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { saveRequest } from 'providers/ReduxStore/slices/collections/actions';
 import Markdown from 'components/MarkDown';
 import CodeEditor from 'components/CodeEditor';
+import EmbeddedDocs, { resolveEmbeddedDocs } from './EmbeddedDocs';
 import StyledWrapper from './StyledWrapper';
 
 const Documentation = ({ item, collection }) => {
@@ -41,6 +42,8 @@ const Documentation = ({ item, collection }) => {
     return null;
   }
 
+  const embedded = !isEditing ? resolveEmbeddedDocs(docs, item.pathname, collection.pathname) : null;
+
   return (
     <StyledWrapper className="flex flex-col gap-y-1 h-full w-full relative">
       <div className="editing-mode" role="tab" onClick={toggleViewMode}>
@@ -58,6 +61,8 @@ const Documentation = ({ item, collection }) => {
           onSave={onSave}
           mode="application/text"
         />
+      ) : embedded ? (
+        <EmbeddedDocs src={embedded.src} zoomFactor={embedded.zoomFactor} />
       ) : (
         <Markdown collectionPath={collection.pathname} onDoubleClick={toggleViewMode} content={docs} />
       )}
